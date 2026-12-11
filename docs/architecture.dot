@@ -1,0 +1,34 @@
+digraph architecture {
+graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.32", ranksep="0.52", fontname="DejaVu Sans", labelloc=t, label="Zero-Trust GitOps & DevSecOps Platform", fontsize=20];
+node [shape=box, style="rounded,filled", fillcolor="#eff6ff", color="#44729e", fontcolor="#172b45", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.10"];
+edge [color="#64748b", fontcolor="#475569", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+pr [label="Pull request
+Protected branch"];
+ci [label="GitHub Actions
+Test + SAST + scans"];
+reg [label="Artifact Registry
+Digest + SBOM + signature"];
+git [label="GitOps repository
+Reviewed desired state"];
+argo [label="Argo CD
+Reconcile"];
+policy [label="Kyverno
+Verify admission"];
+roll [label="Argo Rollouts
+Canary + traffic control"];
+prom [label="Prometheus
+Health analysis"];
+good [label="Stable release"];
+bad [label="Abort / revert"];
+subgraph cluster_cluster { label="Kubernetes enforcement and rollout"; style="rounded,dashed"; color="#94a3b8"; fontname="DejaVu Sans"; fontsize=11; argo; policy; roll; prom; good; bad; }
+pr -> ci [label="validate"];
+ci -> reg [label="publish trusted release"];
+ci -> git [label="propose digest"];
+git -> argo [label="sync"];
+argo -> policy [label="admission"];
+reg -> policy [label="verify"];
+policy -> roll [label="admit"];
+prom -> roll [label="metrics"];
+roll -> good [label="healthy"];
+roll -> bad [label="unhealthy"];
+}
